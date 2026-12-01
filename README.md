@@ -10,9 +10,9 @@ It uses the Bluetooth HID Device profile, so the PC needs no software for basic 
 | PC companion (tray, optional) | `windows/` | .NET 8 tray app, Windows media session, Bluetooth RFCOMM |
 | Docs and design | `docs/` | [Play Store checklist](docs/play-store-checklist.md), store icons, [design mockup](docs/design/) |
 
-## Download (v2.3.0)
-- **Phone app:** [Glidr-2.3.0.apk](https://github.com/yashraj-shitole/Glidr/releases/download/v2.3.0/Glidr-2.3.0.apk). Android 10 or newer; allow installing from your browser or file manager.
-- **PC app (optional):** [GlidrCompanion.exe](https://github.com/yashraj-shitole/Glidr/releases/download/v2.3.0/GlidrCompanion.exe). Shows what is playing on the PC in Glidr's Media screen. Needs the .NET 8 Desktop Runtime. You can also install it from the phone: Settings, Sync media, Install PC app.
+## Download (v2.4.0)
+- **Phone app:** [Glidr-2.4.0.apk](https://github.com/yashraj-shitole/Glidr/releases/download/v2.4.0/Glidr-2.4.0.apk). Android 10 or newer; allow installing from your browser or file manager.
+- **PC app (optional):** [GlidrCompanion.exe](https://github.com/yashraj-shitole/Glidr/releases/download/v2.4.0/GlidrCompanion.exe). Shows what is playing on the PC in Glidr's Media screen. Needs the .NET 8 Desktop Runtime. You can also install it from the phone: Settings, Sync media, Install PC app.
 
 All downloads are on the [Releases page](https://github.com/yashraj-shitole/Glidr/releases). The APK is signed with a debug key.
 
@@ -23,6 +23,7 @@ it over an older version, and uninstalling resets your Glidr settings.
 
 1. **Phone:** install the app (or build it: `cd android && gradlew.bat installDebug`).
 2. Tap the connection pill and pair the phone with the PC from Windows Bluetooth settings.
+   Paired before 2.4.0? Remove the phone in Windows and pair again, or the controller will not appear.
 3. Use the Pad, the keyboard sheet and the Media screen.
 4. **PC (optional):** run `GlidrCompanion.exe` for now-playing info on the phone (see [windows/README.md](windows/README.md)).
 
@@ -39,7 +40,7 @@ it over an older version, and uninstalling resets your Glidr settings.
 * **Media:** media keys, a horizontal volume dial and, with the companion, a live now-playing card with cover art.
 * **Present:** Previous and Next slide buttons, a timer that can buzz at intervals, slideshow keys, and the phone's
   volume keys turn slides.
-* **Controller** (not in a release yet): a full-screen landscape gamepad the PC sees as a Bluetooth game controller.
+* **Controller:** a full-screen landscape gamepad the PC sees as a Bluetooth game controller.
   Layouts for Standard, Shooter, Racing, Fighting, Platformer, Action RPG and Retro games, copies per game, and a
   layout editor (move, resize, add, remove, remap, hold / toggle / turbo). Gyro aim and tilt steering, touch
   haptics, stick dead zones and curves.
