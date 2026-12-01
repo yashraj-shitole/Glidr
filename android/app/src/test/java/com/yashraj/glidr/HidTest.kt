@@ -36,6 +36,7 @@ private class FakeTransport : HidTransport {
     override fun sendMouse(buf: ByteArray): Boolean { mouse += buf.toList(); log += "m"; return true }
     override fun sendKeyboard(buf: ByteArray): Boolean { keyboard += buf.toList(); log += "k"; return true }
     override fun sendConsumer(buf: ByteArray) = true
+    override fun sendGamepad(buf: ByteArray) = true
 }
 
 class HidTest {

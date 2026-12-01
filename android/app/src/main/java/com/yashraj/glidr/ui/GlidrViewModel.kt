@@ -6,12 +6,14 @@ import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.yashraj.glidr.GlidrApp
+import com.yashraj.glidr.data.ControllerState
 import com.yashraj.glidr.data.Settings
 import com.yashraj.glidr.hid.HidEngine
 import com.yashraj.glidr.hid.KeyboardLayout
 import com.yashraj.glidr.hid.Keys
 import com.yashraj.glidr.hid.PcDevice
 import com.yashraj.glidr.service.GlidrService
+import com.yashraj.glidr.ui.controller.VolumeKeySink
 import com.yashraj.glidr.update.GitHubReleases
 import com.yashraj.glidr.update.RELEASES_REPO
 import com.yashraj.glidr.update.Release
@@ -206,6 +208,30 @@ class GlidrViewModel(application: Application) : AndroidViewModel(application) {
         if (!presenting.value || !_volumeKeys.value) return false
         if (!repeating) slide(next = !up)
         return true
+    }
+
+    // ---- controller mode
+
+    val gamepad = app.gamepad
+
+    /** Null until the saved layouts have been read. */
+    val controllers: StateFlow<ControllerState?> = app.controllers.flow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    fun updateControllers(block: (ControllerState) -> ControllerState) {
+        viewModelScope.launch { app.controllers.update(block) }
+    }
+
+    /** Set by the controller screen while its layout uses the volume keys as buttons. */
+    var volumeSink: VolumeKeySink? = null
+
+    /** While the phone is a controller: no keep-awake nudges (they would move the camera) and nothing left held. */
+    fun setControllerActive(on: Boolean) {
+        app.keepAwake.controllerActive = on
+        if (on) {
+            engine.cancelFling()
+            engine.clearHeld()
+        }
     }
 
     // ---- launch requests from shortcuts and the Quick Settings tile

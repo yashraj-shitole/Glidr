@@ -48,6 +48,7 @@ class ConnectedUiTest {
         override fun sendMouse(buf: ByteArray) = true
         override fun sendKeyboard(buf: ByteArray) = true
         override fun sendConsumer(buf: ByteArray) = true
+        override fun sendGamepad(buf: ByteArray) = true
     }
 
     private val engine = HidEngine(PretendConnected(), CoroutineScope(Dispatchers.Default))

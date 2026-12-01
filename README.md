@@ -1,6 +1,7 @@
 # Glidr
 
-Turn your Android phone into a Bluetooth mouse, keyboard, media remote and voice-to-text input for a Windows PC.
+Turn your Android phone into a Bluetooth mouse, keyboard, media remote, game controller and voice-to-text input for a
+Windows PC.
 It uses the Bluetooth HID Device profile, so the PC needs no software for basic control.
 
 | Part | Folder | Tech |
@@ -38,7 +39,11 @@ it over an older version, and uninstalling resets your Glidr settings.
 * **Media:** media keys, a horizontal volume dial and, with the companion, a live now-playing card with cover art.
 * **Present:** Previous and Next slide buttons, a timer that can buzz at intervals, slideshow keys, and the phone's
   volume keys turn slides.
-* Quick Settings tile, launcher shortcuts (Connect, Media, Present) and media buttons on the lock-screen notification.
+* **Controller** (not in a release yet): a full-screen landscape gamepad the PC sees as a Bluetooth game controller.
+  Layouts for Standard, Shooter, Racing, Fighting, Platformer, Action RPG and Retro games, copies per game, and a
+  layout editor (move, resize, add, remove, remap, hold / toggle / turbo). Gyro aim and tilt steering, touch
+  haptics, stick dead zones and curves.
+* Quick Settings tile, launcher shortcuts (Connect, Media, Controller, Present) and media buttons on the lock-screen notification.
 * Springy micro-animations on controls and screen changes, switched off by Reduce motion or Android's "remove
   animations" setting.
 * **Keep awake:** nudges the mouse a few pixels on a timer (15 s to 2 min, optional auto-stop) so the PC does not sleep.
@@ -86,3 +91,5 @@ Open the `android/` folder in Android Studio.
 * Windows caches the HID descriptor at pairing; after an update that changes it, remove the phone in Windows and pair again.
 * Typing sends key codes through the chosen layout (US, UK, DE), so Unicode text such as Devanagari cannot be typed.
 * Only one app can be the HID device at a time.
+* The controller is a generic (DirectInput) gamepad, not an Xbox (XInput) one. Games that only accept XInput need
+  Steam Input in between. It cannot receive rumble from games.

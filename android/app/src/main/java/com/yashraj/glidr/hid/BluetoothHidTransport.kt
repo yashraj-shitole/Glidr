@@ -113,7 +113,7 @@ class BluetoothHidTransport(context: Context) : HidTransport {
             val h = proxy as BluetoothHidDevice
             hid = h
             val sdp = BluetoothHidDeviceAppSdpSettings(
-                "Glidr", "Phone as mouse and keyboard", "Glidr",
+                "Glidr", "Phone as mouse, keyboard and game controller", "Glidr",
                 BluetoothHidDevice.SUBCLASS1_COMBO, HidDescriptor.BYTES,
             )
             _state.value = ConnectionState.Registering
@@ -275,6 +275,7 @@ class BluetoothHidTransport(context: Context) : HidTransport {
     override fun sendMouse(buf: ByteArray) = send(HidDescriptor.REPORT_ID_MOUSE, buf)
     override fun sendKeyboard(buf: ByteArray) = send(HidDescriptor.REPORT_ID_KEYBOARD, buf)
     override fun sendConsumer(buf: ByteArray) = send(HidDescriptor.REPORT_ID_CONSUMER, buf)
+    override fun sendGamepad(buf: ByteArray) = send(HidDescriptor.REPORT_ID_GAMEPAD, buf)
 
     private fun send(id: Int, buf: ByteArray): Boolean {
         val d = connected ?: return false

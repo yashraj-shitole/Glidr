@@ -27,6 +27,19 @@
         </intent>
     </shortcut>
     <shortcut
+        android:shortcutId="controller"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/controller"
+        android:shortcutLongLabel="@string/shortcut_controller_long">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="com.yashraj.glidr"
+            android:targetClass="com.yashraj.glidr.MainActivity">
+            <extra android:name="page" android:value="controller" />
+        </intent>
+    </shortcut>
+    <shortcut
         android:shortcutId="present"
         android:enabled="true"
         android:icon="@mipmap/ic_launcher"

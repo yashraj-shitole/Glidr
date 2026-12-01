@@ -1,7 +1,9 @@
 package com.yashraj.glidr
 
 import android.app.Application
+import com.yashraj.glidr.data.ControllerStore
 import com.yashraj.glidr.data.SettingsRepository
+import com.yashraj.glidr.hid.GamepadEngine
 import com.yashraj.glidr.hid.BluetoothHidTransport
 import com.yashraj.glidr.hid.HidEngine
 import com.yashraj.glidr.hid.HidTransport
@@ -21,6 +23,10 @@ class GlidrApp : Application() {
         private set
     lateinit var engine: HidEngine
         private set
+    lateinit var gamepad: GamepadEngine
+        private set
+    lateinit var controllers: ControllerStore
+        private set
     val keepAwake = KeepAwake()
     lateinit var companion: CompanionLink
         private set
@@ -32,6 +38,8 @@ class GlidrApp : Application() {
         settings = SettingsRepository(this)
         transport = BluetoothHidTransport(this)
         engine = HidEngine(transport, scope)
+        gamepad = GamepadEngine(transport)
+        controllers = ControllerStore(this)
         companion = CompanionLink(this, scope)
         updater = Updater(this, scope)
     }

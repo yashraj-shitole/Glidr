@@ -26,4 +26,5 @@ interface HidTransport {
     fun sendMouse(buf: ByteArray): Boolean
     fun sendKeyboard(buf: ByteArray): Boolean
     fun sendConsumer(buf: ByteArray): Boolean
+    fun sendGamepad(buf: ByteArray): Boolean
 }

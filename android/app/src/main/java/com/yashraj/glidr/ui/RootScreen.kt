@@ -64,6 +64,7 @@ import com.yashraj.glidr.companion.COMPANION_DOWNLOAD_URL
 import com.yashraj.glidr.companion.companionInstallCommand
 import com.yashraj.glidr.hid.ConnectionState
 import com.yashraj.glidr.hid.PcDevice
+import com.yashraj.glidr.ui.controller.ControllerScreen
 import com.yashraj.glidr.ui.pad.KeyboardSheet
 import com.yashraj.glidr.ui.pad.MouseButtons
 import com.yashraj.glidr.ui.pad.PadSurface
@@ -77,7 +78,7 @@ import com.yashraj.glidr.update.InstallStep
 import com.yashraj.glidr.update.UpdateState
 import kotlinx.coroutines.delay
 
-private enum class Page { Pad, Media, Present, Settings }
+private enum class Page { Pad, Media, Present, Settings, Controller }
 
 /** Below this window height (a phone on its side) the chrome shrinks and the keyboard replaces the pad. */
 private val COMPACT_HEIGHT = 500.dp
@@ -133,6 +134,7 @@ fun RootScreen(
             "media" -> page = Page.Media.ordinal
             "pad" -> page = Page.Pad.ordinal
             "present" -> page = Page.Present.ordinal
+            "controller" -> page = Page.Controller.ordinal
             else -> Unit
         }
         if (pageRequest != null) vm.pageHandled()
@@ -145,6 +147,12 @@ fun RootScreen(
     val presentRunning by vm.presentRunning.collectAsStateWithLifecycle()
     val buzzIndex by vm.buzzIndex.collectAsStateWithLifecycle()
     val volumeKeys by vm.volumeKeys.collectAsStateWithLifecycle()
+    val controllers by vm.controllers.collectAsStateWithLifecycle()
+    val controllerOn = page == Page.Controller.ordinal
+    androidx.compose.runtime.DisposableEffect(controllerOn) {
+        vm.setControllerActive(controllerOn)
+        onDispose { vm.setControllerActive(false) }
+    }
 
     // A short "Connected to X" note, because the status pill alone is easy to miss.
     LaunchedEffect(conn) {
@@ -188,6 +196,17 @@ fun RootScreen(
                 onUpdate = { if (!vm.installUpdate(it)) openLink(it.downloadUrl) },
                 onReset = vm::resetSettings, onShowWelcome = { replayWelcome = true },
             )
+            Page.Controller -> controllers?.let { state ->
+                ControllerScreen(
+                    state, vm::updateControllers, vm.gamepad,
+                    connected = conn == ConnectionState.Connected,
+                    connectionText = if (hasBluetoothPermission) connectionLabel(conn, host?.name) else stringResource(R.string.state_need_permission),
+                    onPickPc = { if (hasBluetoothPermission) devices = vm.bondedHosts() else onRequestBluetooth() },
+                    onExit = { page = Page.Pad.ordinal },
+                    setVolumeSink = { vm.volumeSink = it },
+                    backEnabled = devices == null && !showWelcome,
+                )
+            } ?: Unit
             else -> Column(Modifier.fillMaxSize()) {
                 val keyboardOnly = compact && kb && page == Page.Pad.ordinal
                 // In landscape the open keyboard needs every row it can get, so the status bar steps aside.
@@ -205,6 +224,7 @@ fun RootScreen(
                         }
                     },
                     onAwake = onToggleKeepAwake,
+                    onController = { page = Page.Controller.ordinal },
                     onSettings = { page = Page.Settings.ordinal },
                     updateWaiting = update is UpdateState.Available,
                 )
@@ -274,7 +294,7 @@ fun RootScreen(
 
         // The popup stays off the welcome card, the PC picker and the presenter screen; an update already under way
         // is always shown.
-        val asking = updatePrompt?.takeIf { loaded && !showWelcome && devices == null && page != Page.Present.ordinal }
+        val asking = updatePrompt?.takeIf { loaded && !showWelcome && devices == null && page != Page.Present.ordinal && page != Page.Controller.ordinal }
         (install?.release ?: asking)?.let { release ->
             UpdateDialog(
                 release.version, vm.appVersion, install?.step,
@@ -349,13 +369,14 @@ private fun StatusDot(state: ConnectionState?) {
 @Composable
 private fun TopBar(
     label: String, state: ConnectionState?, awakeOn: Boolean, showAwake: Boolean, compact: Boolean,
-    onPill: () -> Unit, onAwake: () -> Unit, onSettings: () -> Unit, updateWaiting: Boolean = false,
+    onPill: () -> Unit, onAwake: () -> Unit, onController: () -> Unit, onSettings: () -> Unit, updateWaiting: Boolean = false,
 ) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = Space.lg, vertical = if (compact) Space.sm else Space.lg),
         horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically,
     ) {
-        PressBox(onPill, Modifier.height(48.dp), stringResource(R.string.connection_status, label), RoundedCornerShape(Radius.card)) {
+        // The pill gives way to the three buttons when a PC has a long name.
+        PressBox(onPill, Modifier.weight(1f, fill = false).height(48.dp), stringResource(R.string.connection_status, label), RoundedCornerShape(Radius.card)) {
             // The pill stretches to the new text, which rises into place.
             Row(
                 Modifier.animateContentSize(motionSpec(Spring.StiffnessMediumLow, 0.8f)).padding(horizontal = 20.dp),
@@ -365,7 +386,8 @@ private fun TopBar(
                 Label(label, Modifier.enterOnChange(label, y = Space.sm), maxLines = 1)
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
+        Row(Modifier.padding(start = Space.sm), horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
+            RoundIconButton(Ico.Gamepad, stringResource(R.string.controller_mode), onController)
             if (showAwake) RoundIconButton(Ico.Awake, stringResource(R.string.keep_pc_awake), onAwake, active = awakeOn)
             RoundIconButton(Ico.Settings, stringResource(R.string.settings), onSettings, active = updateWaiting) // lit while an update waits
         }

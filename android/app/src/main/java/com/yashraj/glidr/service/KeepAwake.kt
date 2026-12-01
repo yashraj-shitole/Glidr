@@ -20,6 +20,10 @@ class KeepAwake {
     @Volatile
     var touching = false
 
+    /** True while the phone is being a game controller: a nudge would move the camera, so none is sent. */
+    @Volatile
+    var controllerActive = false
+
     fun update(block: (KeepAwakeState) -> KeepAwakeState) = _state.update(block)
     fun set(s: KeepAwakeState) {
         _state.value = s

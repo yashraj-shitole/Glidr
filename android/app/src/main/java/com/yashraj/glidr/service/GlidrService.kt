@@ -117,7 +117,7 @@ class GlidrService : Service() {
                         else -> {
                             var next = st.nextInSec - 1
                             if (next <= 0) {
-                                if (cfg.pauseWhileTouching && app.keepAwake.touching) {
+                                if (app.keepAwake.controllerActive || (cfg.pauseWhileTouching && app.keepAwake.touching)) {
                                     next = 1 // retry shortly, never mid-gesture
                                 } else {
                                     nudgeNow = true

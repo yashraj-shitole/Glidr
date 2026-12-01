@@ -110,7 +110,7 @@ fun Label(text: String, modifier: Modifier = Modifier, color: Color = Glidr.colo
     BasicText(text, modifier, style = style.copy(color = color), maxLines = maxLines, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
 }
 
-enum class Ico { Present, Mic, Settings, Awake, Keyboard, Back, Down, Pad, Media, Play, Pause, Prev, Next, Stop, Mute, VolUp, VolDown }
+enum class Ico { Gamepad, Present, Mic, Settings, Awake, Keyboard, Back, Down, Pad, Media, Play, Pause, Prev, Next, Stop, Mute, VolUp, VolDown }
 
 @Composable
 fun Icon(kind: Ico, tint: Color, size: Dp = 24.dp) {
@@ -144,6 +144,13 @@ fun Icon(kind: Ico, tint: Color, size: Dp = 24.dp) {
             }
             Ico.Back -> { drawLine(tint, p(15f, 5f), p(8f, 12f), sw, StrokeCap.Round); drawLine(tint, p(8f, 12f), p(15f, 19f), sw, StrokeCap.Round) }
             Ico.Down -> { drawLine(tint, p(6f, 9f), p(12f, 15f), sw, StrokeCap.Round); drawLine(tint, p(12f, 15f), p(18f, 9f), sw, StrokeCap.Round) }
+            Ico.Gamepad -> { // a rounded body, a plus on the left, two buttons on the right
+                drawRoundRect(tint, p(2.5f, 7f), Size(19f * w / 24f, 11f * w / 24f), androidx.compose.ui.geometry.CornerRadius(w * 0.22f), style = st)
+                drawLine(tint, p(6f, 12.5f), p(10f, 12.5f), sw, StrokeCap.Round)
+                drawLine(tint, p(8f, 10.5f), p(8f, 14.5f), sw, StrokeCap.Round)
+                drawCircle(tint, w * 0.045f, p(15f, 14f))
+                drawCircle(tint, w * 0.045f, p(17.5f, 11f))
+            }
             Ico.Present -> { // a screen on a stand
                 drawRoundRect(tint, p(3f, 4f), Size(18f * w / 24f, 12f * w / 24f), androidx.compose.ui.geometry.CornerRadius(w * 0.1f), style = st)
                 drawLine(tint, p(12f, 16f), p(12f, 20f), sw, StrokeCap.Round)

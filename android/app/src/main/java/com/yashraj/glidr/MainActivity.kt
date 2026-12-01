@@ -103,15 +103,24 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // While the presenter screen is showing, the volume keys turn slides instead of changing the phone's volume.
+    // In controller mode the volume keys can be two extra buttons; on the presenter screen they turn slides.
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (controllerKey(keyCode, down = true, repeating = event.repeatCount > 0)) return true
         if ((keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) &&
             vm.handleVolumeKey(up = keyCode == KeyEvent.KEYCODE_VOLUME_UP, repeating = event.repeatCount > 0)
         ) return true
         return super.onKeyDown(keyCode, event)
     }
 
+    private fun controllerKey(keyCode: Int, down: Boolean, repeating: Boolean): Boolean {
+        if (keyCode != KeyEvent.KEYCODE_VOLUME_UP && keyCode != KeyEvent.KEYCODE_VOLUME_DOWN) return false
+        val sink = vm.volumeSink ?: return false
+        if (!repeating) sink.key(up = keyCode == KeyEvent.KEYCODE_VOLUME_UP, down = down)
+        return true
+    }
+
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
+        if (controllerKey(keyCode, down = false, repeating = false)) return true
         if ((keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) && vm.volumeKeysCaptured()) return true
         return super.onKeyUp(keyCode, event)
     }
